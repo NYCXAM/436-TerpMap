@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="terpmap_screen_container" type="id" />
+    <string name="new_post">New post</string>
+    <string name="sample_map">Sample post list</string>
+    <string name="no_posts">No posts to show.</string>
+    <string name="load_posts_failed">Could not load posts.</string>
+    <string name="post_title_hint">Title</string>
+    <string name="post_body_hint">What happened?</string>
+    <string name="publish_post">Publish</string>
+    <string name="post_fields_required">Enter a title and a description.</string>
+    <string name="publish_failed">Could not publish. Try again.</string>
+    <string name="post_not_found">Post unavailable.</string>
+    <string name="selected_location_format">Selected location: %1$.5f, %2$.5f</string>
+    <string name="post_metadata_format">%1$s · %2$s · %3$s</string>
+</resources>

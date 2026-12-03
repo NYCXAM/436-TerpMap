@@ -1,0 +1,46 @@
+package com.example.terpmap.model
+
+import android.app.Application
+import android.content.Context
+import androidx.lifecycle.AndroidViewModel
+
+class TerpMapModel(application: Application) : AndroidViewModel(application) {
+    // Replace this implementation when the Firebase branch is ready.
+    private val repository: PostRepository = InMemoryPostRepository()
+    private val preferences = application.getSharedPreferences("terpmap_settings", Context.MODE_PRIVATE)
+    private var posts = emptyList<Post>()
+
+    var mapStyle: MapStyle
+        get() = MapStyle.entries.firstOrNull {
+            it.name == preferences.getString("map_style", null)
+        } ?: MapStyle.STANDARD
+        set(value) = preferences.edit().putString("map_style", value.name).apply()
+
+    // A null category means All.
+    var categoryFilter: PostCategory?
+        get() = PostCategory.entries.firstOrNull {
+            it.name == preferences.getString("category_filter", null)
+        }
+        set(value) = preferences.edit().putString("category_filter", value?.name).apply()
+
+    suspend fun refreshPosts() {
+        posts = repository.loadPosts()
+    }
+
+    fun visiblePosts(): List<Post> {
+        val category = categoryFilter
+        return if (category == null) posts else posts.filter { it.content.category == category }
+    }
+
+    fun findPost(postId: String): Post? = posts.firstOrNull { it.id == postId }
+
+    suspend fun publish(draft: PostDraft): Post {
+        require(draft.title.isNotBlank() && draft.body.isNotBlank())
+        val post = repository.createPost(draft)
+        posts = listOf(post) + posts.filterNot { it.id == post.id }
+        if (categoryFilter != null && categoryFilter != post.content.category) {
+            categoryFilter = null
+        }
+        return post
+    }
+}

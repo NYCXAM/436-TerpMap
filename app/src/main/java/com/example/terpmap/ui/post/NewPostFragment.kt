@@ -1,0 +1,80 @@
+package com.example.terpmap.ui.post
+
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.TextView
+import androidx.core.os.bundleOf
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import com.example.terpmap.R
+import com.example.terpmap.model.Coordinates
+import com.example.terpmap.model.PostCategory
+import com.example.terpmap.model.PostDraft
+import com.example.terpmap.model.PostPriority
+import com.example.terpmap.model.TerpMapModel
+import java.time.LocalDate
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+
+class NewPostFragment : Fragment(R.layout.fragment_new_post) {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        val model = ViewModelProvider(requireActivity())[TerpMapModel::class.java]
+        val args = requireArguments()
+        val location = Coordinates(args.getDouble(LATITUDE), args.getDouble(LONGITUDE))
+        val title = view.findViewById<EditText>(R.id.post_title_input)
+        val body = view.findViewById<EditText>(R.id.post_body_input)
+        val status = view.findViewById<TextView>(R.id.publish_status)
+        val publish = view.findViewById<Button>(R.id.publish_button)
+
+        view.findViewById<TextView>(R.id.selected_location).text =
+            getString(R.string.selected_location_format, location.latitude, location.longitude)
+
+        view.findViewById<Button>(R.id.back_button).setOnClickListener {
+            parentFragmentManager.popBackStack()
+        }
+
+        publish.setOnClickListener {
+            val postTitle = title.text.toString().trim()
+            val postBody = body.text.toString().trim()
+            if (postTitle.isBlank() || postBody.isBlank()) {
+                status.setText(R.string.post_fields_required)
+                return@setOnClickListener
+            }
+
+            // The finished form supplies these three values through its controls.
+            val draft = PostDraft(
+                title = postTitle,
+                body = postBody,
+                category = PostCategory.ACTIVITY,
+                coordinates = location,
+                eventDate = LocalDate.now(),
+                priority = PostPriority.NORMAL,
+            )
+            publish.isEnabled = false
+            status.text = ""
+            viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    model.publish(draft)
+                    parentFragmentManager.popBackStack()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    status.setText(R.string.publish_failed)
+                    publish.isEnabled = true
+                }
+            }
+        }
+    }
+
+    companion object {
+        private const val LATITUDE = "latitude"
+        private const val LONGITUDE = "longitude"
+
+        fun newInstance(location: Coordinates) = NewPostFragment().apply {
+            arguments = bundleOf(LATITUDE to location.latitude, LONGITUDE to location.longitude)
+        }
+    }
+}
