@@ -18,6 +18,9 @@ import com.example.terpmap.model.TerpMapModel
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import android.widget.RadioButton
+import android.widget.CalendarView
+import android.widget.SeekBar
 
 class NewPostFragment : Fragment(R.layout.fragment_new_post) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -28,6 +31,46 @@ class NewPostFragment : Fragment(R.layout.fragment_new_post) {
         val body = view.findViewById<EditText>(R.id.post_body_input)
         val status = view.findViewById<TextView>(R.id.publish_status)
         val publish = view.findViewById<Button>(R.id.publish_button)
+
+        val rbTraffic = view.findViewById<RadioButton>(R.id.category_traffic)
+        val rbHazard = view.findViewById<RadioButton>(R.id.category_hazard)
+        val rbClosure = view.findViewById<RadioButton>(R.id.category_closure)
+        val rbActivity = view.findViewById<RadioButton>(R.id.category_activity)
+
+        rbActivity.isChecked = true
+
+        val calendar = view.findViewById<CalendarView>(R.id.event_calendar)
+        var selectedDate = LocalDate.now()
+
+        calendar.setOnDateChangeListener { _, year, month, dayOfMonth ->
+            selectedDate = LocalDate.of(year, month + 1, dayOfMonth)
+        }
+
+        val prioritySlider = view.findViewById<SeekBar>(R.id.priority_slider)
+        val priorityLabel = view.findViewById<TextView>(R.id.priority_label)
+
+        var selectedPriority = PostPriority.NORMAL
+
+        prioritySlider.setOnSeekBarChangeListener(object: SeekBar.OnSeekBarChangeListener{
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (progress == 0) {
+                    selectedPriority = PostPriority.LOW
+                    priorityLabel.setText(R.string.priority_low)
+                } else if (progress == 1) {
+                    selectedPriority = PostPriority.NORMAL
+                    priorityLabel.setText(R.string.priority_normal)
+                } else {
+                    selectedPriority = PostPriority.HIGH
+                    priorityLabel.setText(R.string.priority_high)
+                }
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {
+            }
+
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+            }
+        })
 
         view.findViewById<TextView>(R.id.selected_location).text =
             getString(R.string.selected_location_format, location.latitude, location.longitude)
@@ -44,14 +87,23 @@ class NewPostFragment : Fragment(R.layout.fragment_new_post) {
                 return@setOnClickListener
             }
 
-            // The finished form supplies these three values through its controls.
+            var category = PostCategory.ACTIVITY
+
+            if (rbTraffic.isChecked) {
+                category = PostCategory.TRAFFIC
+            } else if (rbHazard.isChecked) {
+                category = PostCategory.HAZARD
+            } else if (rbClosure.isChecked) {
+                category = PostCategory.CLOSURE
+            }
+
             val draft = PostDraft(
                 title = postTitle,
                 body = postBody,
-                category = PostCategory.ACTIVITY,
+                category = category,
                 coordinates = location,
-                eventDate = LocalDate.now(),
-                priority = PostPriority.NORMAL,
+                eventDate = selectedDate,
+                priority = selectedPriority,
             )
             publish.isEnabled = false
             status.text = ""
