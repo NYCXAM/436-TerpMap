@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="post_category">Category</string>
+    <string name="category_traffic">Traffic</string>
+    <string name="category_hazard">Hazard</string>
+    <string name="category_closure">Closure</string>
+    <string name="category_activity">Activity</string>
+    <string name="post_event_date">Event date</string>
+    <string name="post_priority">Priority</string>
+    <string name="priority_low">Low</string>
+    <string name="priority_normal">Normal</string>
+    <string name="priority_high">High</string>
+</resources>
