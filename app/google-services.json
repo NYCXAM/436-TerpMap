@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1067536709651",
+    "project_id": "terpmap-77042",
+    "storage_bucket": "terpmap-77042.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1067536709651:android:7f734edaf118332ebf67e6",
+        "android_client_info": {
+          "package_name": "com.example.terpmap"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBlj-nnHLWATYG4DBfK0J7txVYxYF9Edv4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

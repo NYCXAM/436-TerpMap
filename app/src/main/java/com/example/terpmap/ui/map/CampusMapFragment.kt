@@ -31,17 +31,28 @@ class CampusMapFragment : Fragment(R.layout.fragment_campus_map) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                model.refreshPosts()
-                val posts = model.visiblePosts()
-                list.adapter = ArrayAdapter(
-                    requireContext(),
-                    android.R.layout.simple_list_item_1,
-                    posts.map { it.content.title },
-                )
-                list.setOnItemClickListener { _, _, position, _ ->
-                    openScreen(PostDetailFragment.newInstance(posts[position].id))
+                model.observePosts().collect {
+                    val posts = model.visiblePosts()
+
+                    list.adapter = ArrayAdapter(
+                        requireContext(),
+                        android.R.layout.simple_list_item_1,
+                        posts.map { it.content.title }
+                    )
+
+                    list.setOnItemClickListener { _, _, position, _ ->
+                        openScreen(
+                            PostDetailFragment.newInstance(
+                                posts[position].id
+                            )
+                        )
+                    }
+
+                    status.setText(
+                        if (posts.isEmpty()) R.string.no_posts
+                        else R.string.sample_map
+                    )
                 }
-                status.setText(if (posts.isEmpty()) R.string.no_posts else R.string.sample_map)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

@@ -1,8 +1,12 @@
 package com.example.terpmap.model
 
+import kotlinx.coroutines.flow.Flow
+
 interface PostRepository {
+
     suspend fun loadPosts(): List<Post>
 
-    // Return the saved post with its repository-assigned ID.
     suspend fun createPost(draft: PostDraft): Post
+
+    fun observePosts(): Flow<List<Post>>
 }
