@@ -1,6 +1,8 @@
 package com.example.terpmap.model
 
 import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 
 class InMemoryPostRepository : PostRepository {
     private val posts = mutableListOf(
@@ -27,6 +29,12 @@ class InMemoryPostRepository : PostRepository {
             ),
         ),
     )
+
+    private val postUpdates = MutableStateFlow(posts.toList())
+
+    override fun observePosts(): Flow<List<Post>> {
+        return postUpdates
+    }
     private var nextId = 3
 
     override suspend fun loadPosts(): List<Post> = posts.toList()
@@ -34,6 +42,7 @@ class InMemoryPostRepository : PostRepository {
     override suspend fun createPost(draft: PostDraft): Post {
         val post = Post(id = "sample-${nextId++}", content = draft)
         posts.add(0, post)
+        postUpdates.value = posts.toList()
         return post
     }
 }
