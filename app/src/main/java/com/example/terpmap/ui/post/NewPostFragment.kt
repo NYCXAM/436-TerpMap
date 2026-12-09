@@ -21,8 +21,10 @@ import kotlinx.coroutines.launch
 import android.widget.RadioButton
 import android.widget.CalendarView
 import android.widget.SeekBar
+import java.util.Calendar
 
 class NewPostFragment : Fragment(R.layout.fragment_new_post) {
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val model = ViewModelProvider(requireActivity())[TerpMapModel::class.java]
         val args = requireArguments()
@@ -40,10 +42,18 @@ class NewPostFragment : Fragment(R.layout.fragment_new_post) {
         rbActivity.isChecked = true
 
         val calendar = view.findViewById<CalendarView>(R.id.event_calendar)
-        var selectedDate = LocalDate.now()
+        val previousDate = selectedCalendarDate
+
+        if (previousDate != null) {
+            calendar.date = previousDate
+        }
 
         calendar.setOnDateChangeListener { _, year, month, dayOfMonth ->
             selectedDate = LocalDate.of(year, month + 1, dayOfMonth)
+
+            val pickedDate = Calendar.getInstance()
+            pickedDate.set(year, month, dayOfMonth)
+            selectedCalendarDate = pickedDate.timeInMillis
         }
 
         val prioritySlider = view.findViewById<SeekBar>(R.id.priority_slider)
@@ -125,7 +135,13 @@ class NewPostFragment : Fragment(R.layout.fragment_new_post) {
         private const val LATITUDE = "latitude"
         private const val LONGITUDE = "longitude"
 
+        private var selectedDate = LocalDate.now()
+        private var selectedCalendarDate: Long? = null
+
         fun newInstance(location: Coordinates) = NewPostFragment().apply {
+            selectedDate = LocalDate.now()
+            selectedCalendarDate = null
+
             arguments = bundleOf(LATITUDE to location.latitude, LONGITUDE to location.longitude)
         }
     }
