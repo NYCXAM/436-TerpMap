@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel_new_post">Cancel</string>
+    <string name="pick_location_prompt">Tap the map where the post applies.</string>
+    <string name="map_ready">Tap a pin to read a post.</string>
+    <string name="map_style_standard">Standard</string>
+    <string name="map_style_satellite">Satellite</string>
+    <string name="category_filter">Category filter</string>
+    <string name="category_all">All categories</string>
+</resources>
